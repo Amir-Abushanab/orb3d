@@ -1,5 +1,12 @@
 # @orb3d/react-native
 
+## 0.5.0
+
+### Patch Changes
+
+- Updated dependencies [[`866faed`](https://github.com/Amir-Abushanab/orb3d/commit/866faed3e6216c5b6ff9637b47ce8ce8d785be1f)]:
+  - @orb3d/core@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes
