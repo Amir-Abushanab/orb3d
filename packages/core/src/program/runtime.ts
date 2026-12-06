@@ -78,7 +78,7 @@ function resolveState(program: OrbProgram, name: string): string {
 /** Fresh state for `program`, settled in `state` (or the program's opening state). */
 export function createRuntimeData(program: OrbProgram, state = program.state): RuntimeData {
   "worklet";
-  if (program.version !== 12)
+  if (program.version !== 13)
     throw new Error("[orb3d] re-export this program with the matching format-12 library");
   const name = resolveState(program, state);
   const target = program.states[name]!;

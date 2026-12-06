@@ -4,16 +4,16 @@ The controls, state model and rendering details behind [Orb Studio](../README.md
 
 ## 🫧 What goes in the glass
 
-| `contents.type` | What it holds                                                                        |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `none`          | Nothing: clear glass, the room behind it upside down. The default.                   |
-| `gradient`      | Four colours swirling in a base: the familiar voice-assistant orb.                   |
-| `image`         | Your picture, with zoom, pan, angle and spin. `src` is a URL (or an app asset).      |
-| `video`         | Your clip, muted and looping, with the same controls.                                |
-| `shader`        | Your own GLSL: `vec4 contents(vec2 p, float time, float level, vec4 knobs, ...)`.    |
-| `sunset`        | A sunset over a sea of cloud, drawn flat: the Plovent mark, frame for frame at rest. |
-| `celestial`     | A day or night sky with a sun, moon phases and stars.                                |
-| `landscape`     | Hills round a lake in 3D, raymarched; you glide down the water toward the sun.       |
+| `contents.type` | What it holds                                                                          |
+| --------------- | -------------------------------------------------------------------------------------- |
+| `none`          | Nothing: clear glass, the room behind it upside down. The default.                     |
+| `gradient`      | Four colours swirling in a base: the familiar voice-assistant orb.                     |
+| `image`         | Your picture, with zoom, pan, angle and spin. `src` is a URL (or an app asset).        |
+| `video`         | Your clip, muted and looping, with the same controls.                                  |
+| `shader`        | Your own GLSL: `vec4 contents(vec2 p, float time, float level, vec4 knobs, ...)`.      |
+| `sunset`        | A sunset over a sea of cloud, drawn flat: the Plovent mark, frame for frame at rest.   |
+| `celestial`     | A day or night sky: sun, moon phases, twinkling stars, the Milky Way, meteors, aurora. |
+| `landscape`     | Hills round a lake in 3D, raymarched; you glide down the water toward the sun.         |
 
 Every kind has its own dials (a gradient's colours and flow, a picture's zoom, a landscape's sun and
 haze), which states can move like the glass's. Presets: `clear` (the default), `aura` (a gradient),
@@ -126,7 +126,7 @@ glass goes on top: a darker edge, the room mirrored by Fresnel (faint face on, s
 with the light's softbox, light bounced along the bottom, a bright rim, a highlight, a glint and a
 fine outline.
 
-A config compiles to a version 12 program: one array of vec4 slots holding the structure, and each state's
+A config compiles to a version 13 program: one array of vec4 slots holding the structure, and each state's
 dials as a vector. Spatial color fills add separate portable uniform pages and a springed state-weight
 vector; complete fields crossfade without snapping mesh points. Solid-only configs need no extra
 color pages. On the CPU there is only a small runtime, the same on every platform: a
@@ -173,8 +173,9 @@ melts; zero rain intensity/density stops arrivals while existing generated water
 meltwater still draws and wipes fog when Rain is disabled. See the [effect gating audit](effect-gating.md)
 for shader pruning and remaining costs.
 
-Cloud cover, visibility haze, gusts, lightning, hail, glaze/rime, day/night, moon phases and stars
-are configurable in Weather too. `weatherConfig(observation, { target: "hero" })` uses the same
+Cloud cover, visibility haze, gusts, lightning, hail, glaze/rime and a rainbow are configurable in
+Weather too; day/night, moon phases, stars, the Milky Way, shooting stars and aurora are the
+`celestial` contents' dials. `weatherConfig(observation, { target: "hero" })` uses the same
 observation for a full-canvas sky; `target: "overlay"` produces a transparent weather layer.
 `handle.setWeather(observation)` transitions live weather while retaining deposits. See
 [weather integration](weather-integration.md) for units, adapter examples and controls, and

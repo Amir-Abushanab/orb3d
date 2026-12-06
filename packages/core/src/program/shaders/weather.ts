@@ -111,6 +111,33 @@ vec2 lightningChannels(vec2 p, float event, float branching, float px) {
   }
   return energy;
 }
+// Sunlight sent back out of falling rain: a primary bow round the point opposite the light, red
+// outermost, a fainter second one outside it with its colours the other way round, the sky a
+// little darker between the two and lighter inside. It is light added, so it lies over cloud.
+vec3 bowColor(float t) {
+  vec3 hue = clamp(abs(fract(mix(0.76,0.0,t)+vec3(0.0,0.6666667,0.3333333))*6.0-3.0)-1.0,0.0,1.0);
+  return hue*hue*(3.0-2.0*hue);
+}
+vec4 rainbowOver($U vec4 c, vec2 p, float px, float daylight) {
+  float radius = $D(weather.rainbow.radius);
+  float width = max($D(weather.rainbow.width),px*3.0);
+  float d = length(p+vec2($D(light.x),$D(light.y)));
+  // The ground cuts a bow off; with none drawn, its feet fade out below the light's horizon.
+  float strength = $D(weather.rainbow.amount)*daylight*smoothstep(-0.45,0.1,p.y);
+  if (strength <= 0.0 || d > radius*1.45 || d < radius*0.5) return c;
+  float t = (d-radius)/width+0.5;
+  float first = smoothstep(0.0,0.22,t)*(1.0-smoothstep(0.78,1.0,t));
+  float outer = radius*1.2;
+  float u = (d-outer)/(width*1.7)+0.5;
+  float second = smoothstep(0.0,0.25,u)*(1.0-smoothstep(0.75,1.0,u));
+  float between = smoothstep(radius+width*0.5,radius+width,d)*(1.0-smoothstep(outer-width*1.35,outer-width*0.85,d));
+  float inside = 1.0-smoothstep(radius-width*2.5,radius-width*0.5,d);
+  c.rgb *= 1.0-0.1*between*strength;
+  vec3 bow = (bowColor(sat(t))*first*0.72+bowColor(1.0-sat(u))*second*0.22+vec3(0.05)*inside)*strength;
+  c.rgb += bow*(1.0-c.rgb);
+  c.a = max(c.a,max(bow.r,max(bow.g,bow.b)));
+  return c;
+}
 vec4 weatherSky($U vec4 c, vec2 p, float px, vec4 clock) {
   float daylight = $DAYLIGHT;
   $IF(clouds)
@@ -133,6 +160,9 @@ vec4 weatherSky($U vec4 c, vec2 p, float px, vec4 clock) {
     cloud *= mix(0.22, 1.0, daylight);
     c = over(c, cloud, opacity);
   }
+  $END
+  $IF(rainbow)
+  if ($D(weather.rainbow.amount) > 0.0) c = rainbowOver($u c,p,px,daylight);
   $END
   $IF(atmosphere)
   if ($D(weather.atmosphere.amount) > 0.0) {

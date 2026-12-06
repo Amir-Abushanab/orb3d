@@ -51,6 +51,50 @@ export function climateCases(normalize) {
       }),
     },
     {
+      name: "climate-night-sky",
+      label: "Night / galaxy, meteor",
+      config: normalize({
+        ...base,
+        contents: {
+          type: "celestial",
+          elevation: -30,
+          moon: { amount: 0 },
+          stars: { amount: 0.8, twinkle: 0.6, milkyWay: 1 },
+          meteors: { amount: 1, frequency: 0.5 },
+        },
+      }),
+    },
+    {
+      name: "climate-aurora",
+      label: "Hero / aurora",
+      config: normalize({
+        ...base,
+        contents: {
+          type: "celestial",
+          elevation: -30,
+          moon: { amount: 0 },
+          aurora: { amount: 1, height: 0 },
+        },
+        weather: { view: "sky", clouds: { coverage: 0.15 } },
+      }),
+    },
+    {
+      name: "climate-rainbow",
+      label: "Hero / rainbow over cloud",
+      config: normalize({
+        ...base,
+        contents: { type: "celestial", elevation: 14 },
+        light: { x: 0.5, y: 0.2 },
+        weather: {
+          view: "sky",
+          clouds: { coverage: 0.5 },
+          rain: { density: 0.4 },
+          rainbow: { amount: 1 },
+          air: { amount: 1 },
+        },
+      }),
+    },
+    {
       name: "climate-storm",
       label: "Storm / lightning",
       config: normalize({

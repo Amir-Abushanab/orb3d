@@ -354,6 +354,6 @@ vec4 contents(vec2 p, float t, float l, vec4 k, vec3 a, vec3 b) { return vec4(ve
       },
     });
     expect(orbShader("glsl", program)).toContain("float fbm(");
-    expect(dialLayout("none").contentsOffset).toBe(156);
+    expect(dialLayout("none").contentsOffset).toBe(160);
   });
 });

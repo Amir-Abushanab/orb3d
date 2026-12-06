@@ -63,7 +63,7 @@ Use `config` to change the design. It merges with the preset, so you only need t
 - **Glass:** refraction, colour fringing, frost, tint, reflections, highlights, rims, halos and shadows.
 - **Contents:** clear glass, gradients, images, looping videos, a sunset, a 3D landscape, a day or night sky, or your own shader.
 - **Colour:** solid, linear, radial, conic and mesh fills, with draggable colour points.
-- **Weather:** rain on the glass, settling snow, condensation, sunshine, clouds, haze, lightning, hail and ice. Use an orb, a full-page sky or a transparent weather overlay.
+- **Weather:** rain on the glass, settling snow, condensation, sunshine, clouds, haze, lightning, hail, ice and rainbows, under a night sky of twinkling stars, the Milky Way, shooting stars and aurora. Use an orb, a full-page sky or a transparent weather overlay.
 - **States:** custom names and per-state settings, with smooth transitions and optional audio response.
 
 Presets include `clear`, `aura`, `landscape`, `sunset`, `dawn`, `storm` and `night`. The shader editor shows compile errors while keeping the last working preview visible.

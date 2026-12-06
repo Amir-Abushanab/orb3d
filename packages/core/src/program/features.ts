@@ -27,6 +27,7 @@ export const FEATURES = {
   atmosphere: 4194304,
   lightning: 8388608,
   ice: 16777216,
+  rainbow: 33554432,
   air: 67108864,
   hail: 134217728,
 } as const;
@@ -73,6 +74,7 @@ export function programFeatures(
   add("atmosphere", weather("atmosphere", "amount"));
   add("lightning", weather("lightning", "amount"));
   add("ice", weather("ice"));
+  add("rainbow", weather("rainbow", "amount"));
   add(
     "air",
     weather("air", "amount") &&

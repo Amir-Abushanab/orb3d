@@ -77,7 +77,7 @@ class OrbProgram internal constructor(
     fun fromJson(json: String): OrbProgram {
       val o = JSONObject(json)
       require(o.getString("format") == "orb3d-program") { "not an orb3d program" }
-      require(o.getInt("version") == 12) { "an orb3d program from another version of @orb3d/core" }
+      require(o.getInt("version") == 13) { "an orb3d program from another version of @orb3d/core" }
       fun floats(name: String, from: JSONObject = o): FloatArray {
         val array = from.getJSONArray(name)
         return FloatArray(array.length()) { array.getDouble(it).toFloat() }

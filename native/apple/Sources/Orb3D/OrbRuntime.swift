@@ -122,7 +122,7 @@ public struct OrbProgram: Codable, Equatable, Sendable {
 
     public init(json: Data) throws {
         self = try JSONDecoder().decode(OrbProgram.self, from: json)
-        guard version == 12 else {
+        guard version == 13 else {
             throw DecodingError.dataCorrupted(.init(codingPath: [],
                 debugDescription: "An orb3d program from another version of @orb3d/core"))
         }

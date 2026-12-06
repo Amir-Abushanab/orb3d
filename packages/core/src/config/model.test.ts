@@ -246,7 +246,7 @@ describe("dials", () => {
     for (const type of CONTENTS_TYPES) {
       const layout = dialLayout(type);
       expect(layout.offset["light.elevation"]).toBe(83);
-      expect(layout.contentsOffset).toBe(156);
+      expect(layout.contentsOffset).toBe(160);
     }
     const data = writeStateDials(config, "elevated");
     expect(data[83]).toBe(90);

@@ -45,12 +45,14 @@ contents can still call helpers such as `fbm` even when weather is absent.
 
 ## Outdoor weather gates
 
-Clouds, atmosphere, lightning, ice, celestial bodies and airborne precipitation have independent
-enable guards and state-aware shader pruning. Coverage/amount zero skips procedural cloud/haze
+Clouds, atmosphere, lightning, ice, the rainbow, celestial bodies and airborne precipitation have
+independent enable guards and state-aware shader pruning. The night's lights (stars, the Milky Way,
+aurora, a meteor) are drawn only while the sun is below the horizon, and each only above zero. Coverage/amount zero skips procedural cloud/haze
 work. Persistent ice retains its shader capability while enabled, even when accumulation is zero;
 it returns immediately if no ice remains. Hail shares the frozen-particle pool and wet trails,
 with per-source enable gates. Full-canvas sky/overlay views skip the CPU glass-particle simulation.
-Reduced motion suppresses airborne motion and lightning pulses.
+Reduced motion suppresses airborne motion, lightning pulses, the stars' twinkle and shooting stars,
+and holds aurora still.
 
 ## Costs that remain
 
