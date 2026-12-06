@@ -16,7 +16,7 @@ mkdirSync(out, { recursive: true });
 const size = 256,
   ck = await CanvasKitInit(),
   gl = await createRainMotion(size);
-const sheet = ck.MakeSurface(size * 3, size * 4),
+const sheet = ck.MakeSurface(size * 3, size * 5),
   paint = new ck.Paint();
 function pixels(bytes) {
   const image = ck.MakeImageFromEncoded(bytes);

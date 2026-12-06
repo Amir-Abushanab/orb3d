@@ -60,12 +60,33 @@ yourself, use `weatherState(observation, options)` in a state override and `setS
 | `solarElevation`, `solarAzimuth`   | Optional provider ephemeris in degrees                          |
 | `moonPhase`                        | Optional 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter |
 | `moonElevation`, `moonAzimuth`     | Optional provider ephemeris in degrees                          |
+| `kpIndex`                          | Optional planetary K index, 0–9; draws aurora where it reaches  |
+| `meteorRate`                       | Optional shooting stars an hour; otherwise the date's           |
 
 `bearing` is the direction the viewer faces, default south (180°). Wind changes incoming angle
 and impact impulses; gravity stays down. `glassTemperature` controls melting and condensation,
 defaulting to ambient temperature. Dew point plus a colder glass produces condensation; low
 outdoor visibility instead produces atmospheric haze. `reducedMotion` suppresses airborne
-motion and lightning pulses. The web shell/renderer also honors system reduced-motion preferences.
+motion and lightning pulses, the stars' twinkle and shooting stars. The web shell/renderer also
+honors system reduced-motion preferences.
+
+## The night sky and the rainbow
+
+Nothing here needs asking for: each shows when the observation says it would.
+
+- **Stars** twinkle, harder in wind and toward the horizon; a few are bright and tinted. A lit moon
+  above the horizon dims them and washes out the **Milky Way**, which also needs clear air.
+- **Shooting stars** come about every half minute on an ordinary night and every few seconds at the
+  peak of a great shower: far more often than a watcher sees them, as lightning is drawn. The rate
+  is `meteorRate` (an hour), or `meteorRate(time)`, which knows the year's main showers.
+- **Aurora** needs `kpIndex`, which no weather provider sends: NOAA's Space Weather Prediction
+  Center publishes it. `auroraStrength(kp, latitude, longitude)` places the observation against the
+  auroral oval by geomagnetic latitude, for both poles; it is 0 to 1, and 0 without a Kp.
+- A **rainbow** stands opposite the sun when rain is falling, the sun is under 42° and cloud cover
+  leaves it shining (none under a full overcast). It is drawn over the clouds, with a fainter second
+  bow outside it. On an orb it is centred opposite the light, so much of it can fall outside the glass.
+
+Cloud and haze cover all of the night's lights, as they do the moon.
 
 `legible: true` lifts light precipitation so it reads on a small navbar orb or behind a page: any
 rain, snow or hail shows at least as a light shower, with bigger drops and flakes, and the air
@@ -141,8 +162,8 @@ normalizes normally. Swift/Metal, Android/GLES and React Native/Skia share the g
 and equivalent weather runtimes. Native hosts can compile/export states with `weatherState`
 and transition their `OrbRuntime`; the TypeScript provider adapters run in the web/JS host.
 
-Validation: `pnpm climate:frames` captures twelve representative cases and a second-page sunset;
+Validation: `pnpm climate:frames` captures fifteen representative cases and a second-page sunset;
 `pnpm cloud:frames` checks API-driven scattered, cloudy and overcast skies for visible motion,
 cloud definition, reduced motion and WebGL/SkSL parity;
-`pnpm parity --metal --only climate-clouds,climate-overcast,climate-night,climate-storm,climate-hail,climate-ice,climate-rime,climate-hero,climate-overlay,sunset`
+`pnpm parity --metal --only climate-clouds,climate-overcast,climate-night,climate-night-sky,climate-aurora,climate-rainbow,climate-storm,climate-hail,climate-ice,climate-rime,climate-hero,climate-overlay,sunset`
 checks the portable shaders. No performance benchmark is part of this change.

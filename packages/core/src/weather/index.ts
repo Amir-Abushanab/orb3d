@@ -33,6 +33,11 @@ export interface WeatherSnapshot {
   moonPhase?: number;
   moonElevation?: number;
   moonAzimuth?: number;
+  /** The planetary K index, 0 to 9: how disturbed the Earth's magnetic field is. It draws aurora
+   *  where the place is near enough a magnetic pole for it (see {@link auroraStrength}). */
+  kpIndex?: number;
+  /** Shooting stars an hour under a dark sky. Without one, the date's (see {@link meteorRate}). */
+  meteorRate?: number;
 }
 export interface WeatherOptions {
   target?: "orb" | "hero" | "overlay";
@@ -78,6 +83,8 @@ export function normalizeWeather(input: Partial<WeatherSnapshot>): WeatherSnapsh
     ["moonElevation", -90, 90],
     ["moonAzimuth", 0, 360],
     ["precipitationProbability", 0, 1],
+    ["kpIndex", 0, 9],
+    ["meteorRate", 0, 1000],
   ] as const)
     if (typeof input[key] === "number" && Number.isFinite(input[key]))
       result[key] = bounded(key, 0, lo, hi);
@@ -130,6 +137,61 @@ export function lunarPhase(time: number): number {
   const cycles = (time - Date.UTC(2000, 0, 6, 18, 14)) / (29.530588853 * 86400000);
   return cycles - Math.floor(cycles);
 }
+/** The north geomagnetic pole (IGRF-14, 2025), degrees north and east. */
+const MAGNETIC_POLE = { latitude: 80.8, longitude: -72.7 };
+/**
+ * How strongly aurora shows at a place for a planetary K index, 0 to 1. The oval's edge toward
+ * the equator sits near 66.5° of geomagnetic latitude when the field is quiet and moves about 2°
+ * toward the equator with each step of Kp (NOAA SWPC's viewing table); aurora is seen low in the
+ * sky from a few degrees beyond that edge, and fills it from a few degrees inside. Both poles.
+ */
+export function auroraStrength(kp: number, latitude: number, longitude: number): number {
+  const rad = Math.PI / 180;
+  const pole = MAGNETIC_POLE.latitude * rad,
+    lat = latitude * rad;
+  const magnetic =
+    Math.asin(
+      clamp(
+        Math.sin(lat) * Math.sin(pole) +
+          Math.cos(lat) * Math.cos(pole) * Math.cos((longitude - MAGNETIC_POLE.longitude) * rad),
+        -1,
+        1,
+      ),
+    ) / rad;
+  const edge = 66.5 - 2.05 * clamp(finite(kp, 0), 0, 9);
+  return clamp((Math.abs(magnetic) - (edge - 3)) / 5, 0, 1);
+}
+/** The year's main meteor showers: month, day of the peak (UTC), meteors an hour at it under a
+ *  dark sky with the radiant overhead, and how many days either side it falls to about 60%. */
+const SHOWERS: readonly (readonly [month: number, day: number, rate: number, days: number])[] = [
+  [1, 3, 110, 0.4], // Quadrantids
+  [4, 22, 18, 1], // Lyrids
+  [5, 6, 50, 3], // Eta Aquariids
+  [7, 30, 25, 5], // Southern Delta Aquariids
+  [8, 12, 100, 1.5], // Perseids
+  [10, 21, 20, 2], // Orionids
+  [11, 17, 15, 1], // Leonids
+  [12, 14, 150, 1.2], // Geminids
+  [12, 22, 10, 1], // Ursids
+];
+/**
+ * Shooting stars an hour under a dark sky on a date: the handful of sporadic ones any night has,
+ * and the showers near their peaks. The calendar's peaks, which move by a day from year to year;
+ * prefer a provider's rate when you have one.
+ */
+export function meteorRate(time: number): number {
+  const date = new Date(time),
+    year = date.getUTCFullYear();
+  let rate = 6;
+  for (const [month, day, peak, days] of SHOWERS) {
+    // Midday of the peak's date, in this year and the ones beside it, for a peak near new year.
+    for (const y of [year - 1, year, year + 1]) {
+      const off = (time - Date.UTC(y, month - 1, day, 12)) / 86400000 / days;
+      if (Math.abs(off) < 4) rate += peak * Math.exp(-0.5 * off * off);
+    }
+  }
+  return rate;
+}
 const blendColor = (a: string, b: string, t: number): string =>
   "#" +
   [1, 3, 5]
@@ -176,6 +238,18 @@ export function weatherState(
   const mx = w.moonAzimuth === undefined ? -sx : Math.sin((w.moonAzimuth - bearing) * rad);
   const my = w.moonElevation === undefined ? Math.max(0.25, -sy) : Math.sin(w.moonElevation * rad);
   const sunAmount = day * (1 - w.cloudCover * 0.88) * Math.exp(-800 / w.visibility);
+  const still = options.reducedMotion ?? false;
+  // A lit moon in the sky washes the faint out: the galaxy first, then the dimmer stars.
+  const moonlight = my > 0 ? (1 - Math.cos(2 * Math.PI * moonPhase)) / 2 : 0;
+  const clarity = Math.exp(-2500 / w.visibility);
+  // A bow needs rain falling, the sun under 42° and still shining on it past the cloud.
+  const sunlit = 1 - clamp((w.cloudCover - 0.5) / 0.48, 0, 1);
+  const bowHeight = clamp(elevation / 3, 0, 1) * clamp((42 - elevation) / 8, 0, 1);
+  const bow = wet > 0 ? bowHeight * sunlit * clarity * (0.5 + 0.5 * wet) : 0;
+  const curtains = w.kpIndex === undefined ? 0 : auroraStrength(w.kpIndex, w.latitude, w.longitude);
+  // Drawn to be seen, as lightning is: about one every half minute on an ordinary night, where a
+  // watcher waits ten for a real one, and one every six seconds at a great shower's peak.
+  const meteors = Math.min(1, (w.meteorRate ?? meteorRate(w.time)) / 150);
   return {
     weather: {
       gravity: 0,
@@ -240,12 +314,25 @@ export function weatherState(
         amount: falling || (options.target !== "orb" && options.target !== undefined) ? 1 : 0.22,
         depth: 0.75,
       },
+      rainbow: {
+        enabled: true,
+        amount: bow > 0.02 ? 0.3 + 0.7 * bow : 0,
+      },
     },
     contents: {
       elevation,
       sun: { color: blendColor("#bed3ff", "#fff4dc", day) },
       moon: { x: mx, y: my, phase: moonPhase, amount: my > 0 ? 0.7 : 0 },
-      stars: { amount: 0.7 },
+      stars: {
+        amount: 0.7 * (1 - 0.3 * moonlight),
+        twinkle: still ? 0 : clamp(0.35 + w.windSpeed * 0.02, 0, 0.8),
+        milkyWay: clarity * (1 - moonlight) ** 1.5,
+      },
+      meteors: {
+        amount: still ? 0 : 0.25 + 0.6 * Math.sqrt(meteors),
+        frequency: 0.08 + 0.12 * meteors,
+      },
+      aurora: { amount: Math.sqrt(curtains) },
     },
     light: { x: sx * 0.85, y: sy * 0.85, color: blendColor("#bed3ff", "#fff4dc", day) },
     environment: {

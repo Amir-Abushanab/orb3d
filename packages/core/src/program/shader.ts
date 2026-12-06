@@ -93,6 +93,7 @@ function featureExpression(name: string): string {
       ice: "weather.ice.enabled",
       air: "weather.air.enabled",
       hail: "weather.hail.enabled",
+      rainbow: "weather.rainbow.enabled",
       reflection: "glass.reflection",
       bounce: "glass.bounce",
       rim: "glass.rim",

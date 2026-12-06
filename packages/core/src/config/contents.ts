@@ -190,7 +190,12 @@ export interface CelestialContents {
   sky: { day: ColorValue; night: ColorValue; twilight: ColorValue };
   sun: { radius: number; glow: number; color: ColorValue };
   moon: { x: number; y: number; radius: number; phase: number; amount: number; color: ColorValue };
-  stars: { amount: number; color: ColorValue };
+  /** twinkle: how hard they flicker. milkyWay: the galaxy's band, for a dark, clear sky. */
+  stars: { amount: number; color: ColorValue; twinkle: number; milkyWay: number };
+  /** Shooting stars: `frequency` chances a second, each taken with probability `amount`. */
+  meteors: { amount: number; frequency: number; color: ColorValue };
+  /** Curtains of light from `height` up: `color` low down, `crown` above. */
+  aurora: { amount: number; height: number; color: ColorValue; crown: ColorValue };
 }
 
 export type OrbContents =
@@ -684,6 +689,15 @@ const celestial: ContentsModel<CelestialContents> = {
     color("contents.moon.color", "Moon", "Colour"),
     num("contents.stars.amount", "Stars", "Stars", 0, 1),
     color("contents.stars.color", "Stars", "Colour"),
+    num("contents.stars.twinkle", "Stars", "Twinkle", 0, 1),
+    num("contents.stars.milkyWay", "Stars", "Milky Way", 0, 1),
+    num("contents.meteors.amount", "Meteors", "Shooting stars", 0, 1),
+    num("contents.meteors.frequency", "Meteors", "Chances per second", 0.01, 1, 0.01),
+    color("contents.meteors.color", "Meteors", "Colour"),
+    num("contents.aurora.amount", "Aurora", "Aurora", 0, 1),
+    num("contents.aurora.height", "Aurora", "Height", -1, 1),
+    color("contents.aurora.color", "Aurora", "Colour"),
+    color("contents.aurora.crown", "Aurora", "Crown"),
   ],
   clocks: [],
   defaults: () => ({
@@ -692,7 +706,9 @@ const celestial: ContentsModel<CelestialContents> = {
     sky: { day: "#3d85cc", night: "#02040b", twilight: "#e67542" },
     sun: { radius: 0.075, glow: 0.12, color: "#fff4dc" },
     moon: { x: -0.45, y: 0.55, radius: 0.1, phase: 0.5, amount: 0.7, color: "#e0eaff" },
-    stars: { amount: 0.65, color: "#e0eaff" },
+    stars: { amount: 0.65, color: "#e0eaff", twinkle: 0.45, milkyWay: 0.3 },
+    meteors: { amount: 0.2, frequency: 0.1, color: "#eef4ff" },
+    aurora: { amount: 0, height: 0.1, color: "#4df09a", crown: "#a06bff" },
   }),
   states: emptyStates,
   structure: () => ({}),

@@ -9,7 +9,7 @@ pnpm add @orb3d/react-native react-native-skia react-native-reanimated react-nat
 
 It runs on either React Native Skia, and uses whichever the app has installed:
 
-- **Skia 3**, the `react-native-skia` package (tested from 3.0.0 to 3.7.2): Graphite, on Vulkan on
+- **Skia 3**, the `react-native-skia` package (tested from 3.0.0 to 3.13.1): Graphite, on Vulkan on
   Android (API 26 and up) and Metal on iOS. It is native code, so it needs a development build, not
   Expo Go. Skia 3 renames and removes APIs between minor releases; the package looks up the ones it
   needs rather than assuming a version.

@@ -48,6 +48,11 @@ export interface OutdoorWeather {
   };
   ice: { enabled: boolean; amount: number; rime: number; melt: number; color: ColorValue };
   air: { enabled: boolean; amount: number; depth: number };
+  /**
+   * A bow round the point opposite the light, where it shines on falling rain: over the clouds,
+   * under the haze. `radius` and `width` are in the view's units.
+   */
+  rainbow: { enabled: boolean; amount: number; radius: number; width: number };
 }
 export type OutdoorOverride = {
   [K in keyof OutdoorWeather]?: OutdoorWeather[K] extends object
@@ -98,6 +103,7 @@ export function outdoorDefaults(): OutdoorWeather {
     },
     ice: { enabled: true, amount: 0, rime: 0.5, melt: 0, color: "#d9edff" },
     air: { enabled: true, amount: 1, depth: 0.7 },
+    rainbow: { enabled: true, amount: 0, radius: 0.57, width: 0.065 },
   };
 }
 export const OUTDOOR_DIALS: readonly Dial[] = [
@@ -105,7 +111,7 @@ export const OUTDOOR_DIALS: readonly Dial[] = [
   num("weather.gusts", "Weather", "Gust speed (m/s)", 0, 60, 0.1),
   num("weather.turbulence", "Weather", "Turbulence", 0, 1),
   toggle("weather.reducedMotion", "Weather", "Reduced motion"),
-  ...["Clouds", "Atmosphere", "Lightning", "Hail", "Ice", "Air"].map((group) =>
+  ...["Clouds", "Atmosphere", "Lightning", "Hail", "Ice", "Air", "Rainbow"].map((group) =>
     group === "Air"
       ? {
           ...toggle("weather.air.enabled", "Weather", "Airborne layer"),
@@ -142,4 +148,7 @@ export const OUTDOOR_DIALS: readonly Dial[] = [
   color("weather.ice.color", "Ice", "Colour"),
   num("weather.air.amount", "Weather", "Airborne intensity", 0, 1),
   num("weather.air.depth", "Weather", "Air depth spread", 0, 1),
+  num("weather.rainbow.amount", "Rainbow", "Rainbow", 0, 1),
+  num("weather.rainbow.radius", "Rainbow", "Radius", 0.2, 1.5),
+  num("weather.rainbow.width", "Rainbow", "Width", 0.01, 0.2, 0.005),
 ];

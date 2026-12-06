@@ -36,7 +36,7 @@ export interface OrbProgramState {
 
 export interface OrbProgram {
   format: "orb3d-program";
-  version: 12;
+  version: 13;
   paint?: PaintProgram;
   /** Capabilities used by any state; the shader can omit everything else. */
   features: number;
@@ -204,7 +204,7 @@ export function compileOrb(partial: OrbConfigInput, options: CompileOptions = {}
   const paint = compilePaint(config, Object.keys(states));
   const program: OrbProgram = {
     format: "orb3d-program",
-    version: 12,
+    version: 13,
     ...(paint ? { paint } : {}),
     features: programFeatures(config, states),
     switches: layout.dials.dials

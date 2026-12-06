@@ -6,6 +6,10 @@ import {
   weatherState,
   weatherConfig,
   fromOpenMeteo,
+  auroraStrength,
+  meteorRate,
+  type WeatherOptions,
+  type WeatherSnapshot,
 } from "./index";
 import { compileOrb } from "../program/compile";
 import { OrbRuntime } from "../program/runtime";
@@ -142,6 +146,109 @@ describe("weather observations", () => {
     expect(lunarPhase(Date.UTC(2000, 0, 6, 18, 14))).toBe(0);
     expect(weatherConfig({}, { target: "hero" }).weather.view).toBe("sky");
     expect(weatherConfig({}, { target: "overlay" }).weather.view).toBe("overlay");
+  });
+});
+/** The celestial sky's shader, with a rainbow as given. */
+const skyShader = (rainbow: object) =>
+  orbShader(
+    "glsl",
+    compileOrb({
+      contents: { type: "celestial" },
+      weather: { rainbow },
+      states: { idle: {} },
+    }),
+  );
+/** What an observation makes of the celestial sky's night. */
+const nightOf = (input: Partial<WeatherSnapshot>, options?: WeatherOptions) =>
+  weatherState(input, options).contents as {
+    stars: { amount: number; twinkle: number; milkyWay: number };
+    meteors: { amount: number; frequency: number };
+    aurora: { amount: number };
+  };
+describe("the night sky and the rainbow", () => {
+  const night = {
+    time: Date.UTC(2026, 2, 10, 23),
+    latitude: 51.5,
+    longitude: 0,
+    visibility: 30000,
+  };
+  const dark = { ...night, moonPhase: 0, moonElevation: -20, moonAzimuth: 10 };
+  const moonlit = { ...night, moonPhase: 0.5, moonElevation: 40, moonAzimuth: 180 };
+  it("draws aurora by geomagnetic latitude and Kp, at both poles, and none without a Kp", () => {
+    expect(auroraStrength(3, 69.65, 18.96)).toBe(1); // Tromsø, most nights
+    expect(auroraStrength(1, 64.8, -147.7)).toBeGreaterThan(0.5); // Fairbanks
+    expect(auroraStrength(2, 59.9, 10.7)).toBeLessThan(0.1); // Oslo, a quiet night
+    expect(auroraStrength(5, 59.9, 10.7)).toBe(1); // Oslo in a storm
+    expect(auroraStrength(5, 51.5, 0)).toBeLessThan(0.05); // London
+    expect(auroraStrength(8, 51.5, 0)).toBe(1);
+    expect(auroraStrength(8, -42.9, 147.3)).toBeGreaterThan(0.4); // Hobart, the southern lights
+    expect(auroraStrength(9, 1.3, 103.8)).toBe(0); // Singapore, never
+    expect(auroraStrength(Number.NaN, 69.65, 18.96)).toBe(auroraStrength(0, 69.65, 18.96));
+    const tromso = { ...dark, latitude: 69.65, longitude: 18.96 };
+    expect(nightOf(tromso).aurora.amount).toBe(0);
+    expect(nightOf({ ...tromso, kpIndex: 3 }).aurora.amount).toBe(1);
+    expect(nightOf({ ...dark, kpIndex: 3 }).aurora.amount).toBe(0);
+    expect(normalizeWeather({ kpIndex: 14 }).kpIndex).toBe(9);
+    expect(normalizeWeather({}).kpIndex).toBeUndefined();
+  });
+  it("counts a date's shooting stars: a few any night, the showers at their peaks", () => {
+    expect(meteorRate(Date.UTC(2026, 2, 10))).toBe(6);
+    expect(meteorRate(Date.UTC(2026, 11, 14, 12))).toBe(156); // Geminids
+    expect(meteorRate(Date.UTC(2026, 7, 12, 12))).toBeGreaterThan(100); // Perseids
+    expect(meteorRate(Date.UTC(2027, 0, 3, 12))).toBe(116); // Quadrantids, past new year
+    expect(meteorRate(Date.UTC(2026, 11, 6))).toBeLessThan(7);
+    const quiet = nightOf(dark).meteors;
+    const shower = nightOf({ ...dark, time: Date.UTC(2026, 11, 14, 23) }).meteors;
+    expect(shower.amount * shower.frequency).toBeGreaterThan(4 * quiet.amount * quiet.frequency);
+    const given = nightOf({ ...dark, meteorRate: 150 }).meteors;
+    expect(given.amount * given.frequency).toBeCloseTo(0.85 * 0.2);
+  });
+  it("lets a lit moon wash out the galaxy, and holds the sky still for reduced motion", () => {
+    const clear = nightOf(dark).stars;
+    const washed = nightOf(moonlit).stars;
+    expect(clear.milkyWay).toBeGreaterThan(0.85);
+    expect(washed.milkyWay).toBe(0);
+    expect(washed.amount).toBeLessThan(clear.amount);
+    expect(nightOf({ ...dark, visibility: 2000 }).stars.milkyWay).toBeLessThan(0.35);
+    expect(clear.twinkle).toBeGreaterThan(0);
+    const still = nightOf(dark, { reducedMotion: true });
+    expect(still.stars.twinkle).toBe(0);
+    expect(still.meteors.amount).toBe(0);
+  });
+  it("makes a rainbow of rain under a low sun that still shines, and of nothing else", () => {
+    const shower = {
+      time: Date.UTC(2026, 5, 20, 18),
+      latitude: 51.5,
+      longitude: 0,
+      visibility: 30000,
+      solarElevation: 16,
+      solarAzimuth: 265,
+      rainRate: 2,
+      cloudCover: 0.6,
+    };
+    const bow = (input: Partial<typeof shower>) =>
+      weatherState({ ...shower, ...input }).weather!.rainbow!.amount;
+    expect(bow({})).toBeGreaterThan(0.5);
+    expect(bow({ cloudCover: 1 })).toBe(0);
+    expect(bow({ rainRate: 0 })).toBe(0);
+    expect(bow({ solarElevation: 50 })).toBe(0);
+    expect(bow({ solarElevation: -2 })).toBe(0);
+    expect(bow({ visibility: 300 })).toBe(0);
+  });
+  it("compiles the bow in only where one can show, and the night's lights into the sky", () => {
+    expect(skyShader({ amount: 0.5 })).toMatch(/\brainbowOver\s*\(/);
+    expect(skyShader({ amount: 0 })).not.toMatch(/\brainbowOver\s*\(/);
+    expect(skyShader({ enabled: false, amount: 1 })).not.toMatch(/\brainbowOver\s*\(/);
+    for (const fn of ["brightStars", "milkyWay", "auroraLight", "meteorLight"])
+      for (const dialect of ["glsl", "sksl", "msl"] as const)
+        expect(orbShader(dialect, { contents: "celestial" })).toMatch(
+          new RegExp(`\\b${fn}\\s*\\(`),
+        );
+    const p = compileOrb({ weather: { rainbow: { amount: 1 } }, states: { idle: {} } }),
+      r = new OrbRuntime(p);
+    const u = r.write(256, 256),
+      flags = u[15]! + u[p.weather.canvas * 4 + 2]! * 1048576;
+    expect(flags & FEATURES.rainbow).toBe(FEATURES.rainbow);
   });
 });
 describe("contents and independently active precipitation", () => {
@@ -359,12 +466,14 @@ describe("persistent weather and shader capabilities", () => {
       "hail",
       "ice",
       "air",
+      "rainbow",
     ] as const)
       c.weather[key].enabled = false;
     c.states = { idle: {} };
     const shader = orbShader("glsl", compileOrb(c));
     for (const fn of [
       "cloudDensity",
+      "rainbowOver",
       "stormEvent",
       "airborneWeather",
       "frostWeather",

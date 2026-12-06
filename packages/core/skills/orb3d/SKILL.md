@@ -214,8 +214,10 @@ mm/hour water equivalent, cloud cover 0–1. Probability does not create precipi
 `fromOpenMeteo(row, { time, latitude, longitude, intervalSeconds })` converts explicit km/h/cm/mm
 units, using a 3600-second hourly interval by default; pass the current response interval.
 Shared windSpeed/gusts/turbulence affect arrivals independently of glass gravity. Weather includes
-clouds, atmosphere, lightning, hail, persistent ice/rime and airborne
-precipitation. Celestial day/night/moon/stars is `contents.type: "celestial"`; weather never replaces
+clouds, atmosphere, lightning, hail, persistent ice/rime, a rainbow (rain under a low sun that
+still shines) and airborne precipitation. Celestial day/night/moon is `contents.type: "celestial"`,
+with twinkling stars, the Milky Way, shooting stars (`meteorRate`, or the date's showers) and aurora
+(`kpIndex`, placed by `auroraStrength(kp, latitude, longitude)`); weather never replaces
 an explicitly selected contents scene. Rain arrivals continue at runoff speed zero. Fog remains glass condensation. Provider fetch/caching stays in the host project.
 
 ## Config model

@@ -43,21 +43,21 @@
     "weather:frames": "pnpm --filter @orb3d/core build:lib && node scripts/weather-effects.mjs"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "^1.0.1",
-    "@changesets/cli": "^3.0.3",
+    "@changesets/changelog-github": "^2.0.0",
+    "@changesets/cli": "^3.1.0",
     "canvaskit-wasm": "^0.42.0",
-    "dependency-cruiser": "^18.7.0",
-    "knip": "^6.42.1",
-    "oxfmt": "^0.74.0",
-    "oxlint": "^1.89.0",
-    "playwright": "^1.64.1",
+    "dependency-cruiser": "^18.9.0",
+    "knip": "^6.49.0",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "playwright": "^1.65.1",
     "react-dom": "^19.3.1",
-    "tsdown": "^0.23.1",
+    "tsdown": "^0.23.7",
     "typescript": "^6.0.3",
-    "vite": "^8.3.5"
+    "vite": "^8.4.0"
   },
   "engines": {
     "node": ">=20.19"
   },
-  "packageManager": "pnpm@12.15.0"
+  "packageManager": "pnpm@12.24.0"
 }

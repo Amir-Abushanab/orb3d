@@ -151,6 +151,7 @@ read from the config's folder.
 sky and `{ target: "overlay" }` creates transparent airborne effects. The shell handle and
 renderer expose `setWeather(observation)` to transition observations without resetting surface
 water or ice. `{ legible: true }` lifts light rain, snow and hail so a small orb or a hero shows
-them, without changing the observation's rates. `normalizeWeather`, `weatherState`, `fromOpenMeteo`, `solarPosition` and `lunarPhase`
+them, without changing the observation's rates. At night the sky has twinkling stars, the Milky Way,
+shooting stars and, with a `kpIndex`, aurora; rain under a low sun makes a rainbow. `normalizeWeather`, `weatherState`, `fromOpenMeteo`, `solarPosition`, `lunarPhase`, `auroraStrength` and `meteorRate`
 are exported from both the package entry and standalone bundle. See
 [weather integration](../../docs/weather-integration.md) for units, controls and native export guidance.
