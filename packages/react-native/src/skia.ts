@@ -55,7 +55,7 @@ const REQUIRED: (keyof Required)[] = [
 ];
 const RASTER = ["MakeRaster", "MakeRasterImage", "MakeImage"] as const;
 const SUPPORTED =
-  "react-native-skia 3.x (tested from 3.0.0 to 3.7.2) or @shopify/react-native-skia 2.x";
+  "react-native-skia 3.x (tested from 3.0.0 to 3.13.1) or @shopify/react-native-skia 2.x";
 
 function check(skia: SkiaModule, name: string): SkiaModule {
   const missing: string[] = REQUIRED.filter((key) => skia[key] == null);
