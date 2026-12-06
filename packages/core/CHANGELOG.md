@@ -1,5 +1,20 @@
 # @orb3d/core
 
+## 0.5.0
+
+### Minor Changes
+
+- [#24](https://github.com/Amir-Abushanab/orb3d/pull/24) [`866faed`](https://github.com/Amir-Abushanab/orb3d/commit/866faed3e6216c5b6ff9637b47ce8ce8d785be1f) Thanks [@Amir-Abushanab](https://github.com/Amir-Abushanab)! - Add a night sky and a rainbow to the weather. The `celestial` contents' stars twinkle, a few of them
+  bright and tinted, with the Milky Way across a dark, clear sky (`stars.twinkle`, `stars.milkyWay`),
+  shooting stars (`meteors`) and aurora (`aurora`); `weather.rainbow` draws a bow opposite the light,
+  over the clouds. `weatherState` and `weatherConfig` set them from an observation: moonlight washes
+  out the galaxy, `meteorRate` (or the date's showers, `meteorRate(time)`) paces the shooting stars,
+  `kpIndex` draws aurora where `auroraStrength(kp, latitude, longitude)` says it reaches, and rain
+  under a low sun that still shines makes the rainbow. Reduced motion holds them still.
+
+  Programs are version 13: the new dials move the uniform layout, so a program compiled by this
+  release needs this release's native runtime, and the reverse.
+
 ## 0.4.0
 
 No changes in this release.
