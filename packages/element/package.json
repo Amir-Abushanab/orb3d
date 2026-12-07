@@ -1,6 +1,6 @@
 {
   "name": "@orb3d/element",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Drop-in glass orb with states as a custom element: <orb-3d> for Vue, Svelte or plain HTML",
   "keywords": [
     "agent",
