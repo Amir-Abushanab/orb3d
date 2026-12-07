@@ -204,8 +204,8 @@ const orb = useRef<OrbHandle>(null);
 
 ## Weather API observations
 
-Use `weatherConfig(snapshot, { target: "orb" | "hero" | "overlay" })` for a navbar orb, full-canvas
-hero sky or transparent weather layer. `handle.setWeather(snapshot)` springs new observations into
+Use `weatherConfig(snapshot, { target: "orb" | "hero" | "pane" | "overlay" })` for a navbar orb,
+full-canvas hero sky, that sky behind a rained-on window pane, or transparent weather layer. `handle.setWeather(snapshot)` springs new observations into
 the current state without resetting deposits. `legible: true` (in the same options) lifts light
 rain, snow and hail so they read on a small orb or behind a page; the rates stay as observed.
 `weatherState` produces a state override. Canonical

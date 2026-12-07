@@ -1,10 +1,12 @@
 import {
   outdoorDefaults,
   OUTDOOR_DIALS,
+  WEATHER_VIEWS,
   type OutdoorWeather,
   type OutdoorOverride,
 } from "./weather";
-export type { OutdoorWeather, OutdoorOverride } from "./weather";
+export { WEATHER_VIEWS } from "./weather";
+export type { OutdoorWeather, OutdoorOverride, WeatherView } from "./weather";
 import { SUNSET_SKY } from "./sunset";
 import { normalizeFill, sampleFill, skyFill, skyColorAliases, type ColorValue } from "./fill";
 export {
@@ -995,9 +997,7 @@ export function ensureOrbConfig(partial: OrbConfigInput = {}): OrbConfig {
   }
 
   const out: OrbConfig = { ...createDefaultConfig(), contents: model.defaults() };
-  out.weather.view = ["orb", "sky", "overlay"].includes(merged.weather.view)
-    ? merged.weather.view
-    : "orb";
+  out.weather.view = WEATHER_VIEWS.includes(merged.weather.view) ? merged.weather.view : "orb";
   // The contents' structure first, then every dial over it, clamped against the defaults.
   Object.assign(
     out.contents,

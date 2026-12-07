@@ -181,6 +181,20 @@ export function climateCases(normalize) {
       }),
     },
     {
+      name: "climate-pane",
+      label: "Window pane / rain and snow on the glass",
+      config: normalize({
+        ...base,
+        weather: {
+          view: "pane",
+          rain: { density: 0.8, run: 1.4 },
+          snow: { amount: 0.7, density: 0.5, melt: 0.4 },
+          clouds: { coverage: 0.5 },
+          air: { amount: 1 },
+        },
+      }),
+    },
+    {
       name: "climate-rain-static",
       label: "Max rain / zero runoff",
       config: normalize({

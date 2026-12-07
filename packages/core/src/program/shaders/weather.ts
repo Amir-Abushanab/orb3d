@@ -264,8 +264,20 @@ vec4 weatherView($U vec2 frag, vec4 head, vec4 clock) {
   float unit = max(1.0,head.y*0.5);
   vec2 p = (frag-head.xy*0.5)/unit;
   float px = 1.0/(unit*head.w);
-  vec4 c = uData[$S(canvas)].y < 1.5 ? vec4(mix($C(environment.horizon),$C(environment.sky),sat(p.y*0.5+0.5)),1.0) : vec4(0.0);
-  if (uData[$S(canvas)].y < 1.5) {
+  // 1 is the sky, 2 the overlay, 3 the sky behind a pane of glass.
+  float view = uData[$S(canvas)].y;
+  bool sky = view < 1.5 || view > 2.5;
+  // A drop on the pane is a lens: what is behind it is looked up through it, upside down and
+  // wide, by moving p before the sky is drawn, so the sky is still drawn from one place.
+  vec2 pane = p;
+  vec4 wet = vec4(0.0);
+  float near = 1000.0;
+  $IF(pane)
+  wet = paneWater($u p,px,clock.x,near);
+  if (wet.w > 0.0) p = mix(p,p-wet.xy*abs(wet.z)*(1.0+(wet.z < 0.0 ? 0.5 : 2.6)*(0.35+0.65*dot(wet.xy,wet.xy))),wet.w);
+  $END
+  vec4 c = sky ? vec4(mix($C(environment.horizon),$C(environment.sky),sat(p.y*0.5+0.5)),1.0) : vec4(0.0);
+  if (sky) {
     vec4 contents = orbContents($u p,p,px,1.0,0.0,head.z,clock,uData[2]);
     c = contents + c * (1.0-contents.a);
     c = weatherSky($u c,p,px,clock);
@@ -281,6 +293,7 @@ vec4 weatherView($U vec2 frag, vec4 head, vec4 clock) {
     $END
   }
   $IF(air) c = airborneWeather($u c,p,px,clock.x); $END
+  $IF(pane) c = paneOver($u c,pane,px,clock.x,wet,near); $END
   return c;
 }
 `;

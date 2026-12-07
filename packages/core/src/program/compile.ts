@@ -7,6 +7,7 @@ import {
   ensureOrbConfig,
   stateDuration,
   stateNames,
+  WEATHER_VIEWS,
   writeStateDials,
   type ContentsShader,
   type ContentsType,
@@ -169,7 +170,7 @@ export function compileOrb(partial: OrbConfigInput, options: CompileOptions = {}
   const putFloats: PutFloats = (at, floatOffset, values) =>
     data.set(values, (at - staticSlot) * 4 + floatOffset);
 
-  put(slot.canvas!, [config.size, ["orb", "sky", "overlay"].indexOf(config.weather.view), 0, 0]);
+  put(slot.canvas!, [config.size, WEATHER_VIEWS.indexOf(config.weather.view), 0, 0]);
   const background = config.background === "transparent" ? null : rgb(config.background);
   put(slot.canvas! + 1, [...(background ?? [0, 0, 0]), background ? 1 : 0]);
   const { rain } = config;
@@ -262,7 +263,7 @@ export function compileOrb(partial: OrbConfigInput, options: CompileOptions = {}
     },
     weather: Object.fromEntries(
       Object.entries({
-        view: ["orb", "sky", "overlay"].indexOf(config.weather.view),
+        view: WEATHER_VIEWS.indexOf(config.weather.view),
         canvas: slot.canvas!,
         windSpeed: channel("weather.windSpeed"),
         gusts: channel("weather.gusts"),

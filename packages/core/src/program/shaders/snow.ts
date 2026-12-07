@@ -1,14 +1,7 @@
 // Snow surface optics. Fine branches erode first; meltwater uses the same lens/shading path
 // as rain. Packed ice/compaction/motion channels retain continuous material transitions.
-export const SNOW = /* glsl */ `
-vec3 snowMaterial(float phase) {
-  if (phase > 0.0) return vec3(1.0, 0.0, 0.0);
-  float code = -phase - 1.0;
-  float drive = floor(code / 262144.0);
-  code -= drive * 262144.0;
-  float compact = floor(code / 1024.0);
-  return vec3((code - compact * 1024.0) / 1023.0, compact / 255.0, drive / 63.0);
-}
+/** One snow crystal's shape, shared by the orb's snow and the pane's: plates, dendrites, rimed. */
+export const CRYSTAL = /* glsl */ `
 float snowSegment(vec2 p, vec2 a, vec2 b) {
   vec2 d = b - a;
   return length(p - a - d * clamp(dot(p - a, d) / max(dot(d, d), 0.000001), 0.0, 1.0));
@@ -45,7 +38,16 @@ float snowCrystal(vec2 p, vec2 seed, float ice) {
   else d = min(d, length(p) - core * (0.8 + 0.2 * vnoise(p * 12.0 + seed)));
   return d;
 }
-
+`;
+export const SNOW = /* glsl */ `
+vec3 snowMaterial(float phase) {
+  if (phase > 0.0) return vec3(1.0, 0.0, 0.0);
+  float code = -phase - 1.0;
+  float drive = floor(code / 262144.0);
+  code -= drive * 262144.0;
+  float compact = floor(code / 1024.0);
+  return vec3((code - compact * 1024.0) / 1023.0, compact / 255.0, drive / 63.0);
+}
 // A shared height and gradient join nearby wet caps. Keep signed height outside each footprint
 // so the smooth union can round a contact neck without creating a flat wet rectangle.
 void snowWater($U vec2 face, float px, float amount, inout vec4 liquid,

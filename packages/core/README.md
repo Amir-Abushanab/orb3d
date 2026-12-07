@@ -148,7 +148,8 @@ read from the config's folder.
 ## Weather observations
 
 `weatherConfig(observation)` creates a weather orb; `{ target: "hero" }` creates a full-canvas
-sky and `{ target: "overlay" }` creates transparent airborne effects. The shell handle and
+sky, `{ target: "pane" }` that sky behind a pane of glass, which rain beads on and trickles down
+and snow lands on as crystals, and `{ target: "overlay" }` creates transparent airborne effects. The shell handle and
 renderer expose `setWeather(observation)` to transition observations without resetting surface
 water or ice. `{ legible: true }` lifts light rain, snow and hail so a small orb or a hero shows
 them, without changing the observation's rates. At night the sky has twinkling stars, the Milky Way,

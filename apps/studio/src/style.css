@@ -799,6 +799,7 @@ dialog pre {
   }
 
   #stage #orb[data-weather-view="sky"],
+  #stage #orb[data-weather-view="pane"],
   #stage #orb[data-weather-view="overlay"] {
     width: min(100cqw, calc(100cqh * 16 / 9), 900px);
   }
@@ -989,6 +990,7 @@ dialog pre {
 }
 
 #orb[data-weather-view="sky"],
+#orb[data-weather-view="pane"],
 #orb[data-weather-view="overlay"] {
   width: min(100cqw, 900px);
   aspect-ratio: 16 / 9;
