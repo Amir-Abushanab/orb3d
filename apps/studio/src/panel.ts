@@ -142,6 +142,7 @@ export function createPanel(
     options: [
       { text: "Orb glass", value: "orb" },
       { text: "Hero sky", value: "sky" },
+      { text: "Window pane", value: "pane" },
       { text: "Weather overlay", value: "overlay" },
     ],
     value: "orb",

@@ -1,10 +1,17 @@
 import { color, num, toggle, type Dial } from "./dials";
 import type { ColorValue } from "./fill";
 
+/** What a weather scene is drawn as, in the order programs number them. */
+export const WEATHER_VIEWS = ["orb", "sky", "overlay", "pane"] as const;
+export type WeatherView = (typeof WEATHER_VIEWS)[number];
+
 /** Outdoor weather is independent of the condensation and water sitting on the glass. */
 export interface OutdoorWeather {
-  /** Orb glass, a full-canvas sky for a hero, or transparent airborne effects over a page. */
-  view: "orb" | "sky" | "overlay";
+  /**
+   * Orb glass, a full-canvas sky for a hero, transparent airborne effects over a page, or that
+   * sky behind a pane of glass, which rain beads on and runs down and snow lands on as crystals.
+   */
+  view: WeatherView;
   /** Metres per second; incoming angle is still weather.wind. */
   windSpeed: number;
   gusts: number;
@@ -115,7 +122,7 @@ export const OUTDOOR_DIALS: readonly Dial[] = [
     group === "Air"
       ? {
           ...toggle("weather.air.enabled", "Weather", "Airborne layer"),
-          hint: "Incoming rain, snow and hail in Hero sky or Weather overlay. Each pattern's enable switch also applies.",
+          hint: "Incoming rain, snow and hail in Hero sky, Window pane or Weather overlay. Each pattern's enable switch also applies.",
         }
       : toggle(`weather.${group.toLowerCase()}.enabled`, group, "Enabled"),
   ),

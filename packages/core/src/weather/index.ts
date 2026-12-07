@@ -40,7 +40,7 @@ export interface WeatherSnapshot {
   meteorRate?: number;
 }
 export interface WeatherOptions {
-  target?: "orb" | "hero" | "overlay";
+  target?: "orb" | "hero" | "overlay" | "pane";
   /** Compass direction the viewer faces, clockwise from north. */
   bearing?: number;
   /** Glass temperature; otherwise ambient temperature is used as an approximation. */
@@ -242,8 +242,10 @@ export function weatherState(
   // A lit moon in the sky washes the faint out: the galaxy first, then the dimmer stars.
   const moonlight = my > 0 ? (1 - Math.cos(2 * Math.PI * moonPhase)) / 2 : 0;
   const clarity = Math.exp(-2500 / w.visibility);
-  // A bow needs rain falling, the sun under 42° and still shining on it past the cloud.
-  const sunlit = 1 - clamp((w.cloudCover - 0.5) / 0.48, 0, 1);
+  // A bow needs rain falling, the sun under 42° and still shining on it past the cloud: a broken
+  // sky, the shower on one side and the sun out on the other. Under four fifths cloud or more
+  // the sun is not out, however low it is.
+  const sunlit = 1 - clamp((w.cloudCover - 0.45) / 0.35, 0, 1);
   const bowHeight = clamp(elevation / 3, 0, 1) * clamp((42 - elevation) / 8, 0, 1);
   const bow = wet > 0 ? bowHeight * sunlit * clarity * (0.5 + 0.5 * wet) : 0;
   const curtains = w.kpIndex === undefined ? 0 : auroraStrength(w.kpIndex, w.latitude, w.longitude);
@@ -316,7 +318,8 @@ export function weatherState(
       },
       rainbow: {
         enabled: true,
-        amount: bow > 0.02 ? 0.3 + 0.7 * bow : 0,
+        // No bow fainter than can be told from the cloud behind it.
+        amount: bow > 0.08 ? 0.2 + 0.8 * bow : 0,
       },
     },
     contents: {
@@ -341,7 +344,7 @@ export function weatherState(
     },
   };
 }
-/** A ready-to-render orb, full-canvas hero sky, or transparent weather overlay. */
+/** A ready-to-render orb, full-canvas hero sky, that sky behind a pane of glass, or transparent weather overlay. */
 export function weatherConfig(
   input: Partial<WeatherSnapshot>,
   options: WeatherOptions = {},
@@ -354,7 +357,11 @@ export function weatherConfig(
     ),
   );
   config.weather.view =
-    options.target === "hero" ? "sky" : options.target === "overlay" ? "overlay" : "orb";
+    options.target === "hero"
+      ? "sky"
+      : options.target === "overlay" || options.target === "pane"
+        ? options.target
+        : "orb";
   config.states = { idle: {} };
   config.state = "idle";
   return config;

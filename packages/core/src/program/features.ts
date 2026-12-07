@@ -30,6 +30,7 @@ export const FEATURES = {
   rainbow: 33554432,
   air: 67108864,
   hail: 134217728,
+  pane: 268435456,
 } as const;
 export type Feature = keyof typeof FEATURES;
 
@@ -83,6 +84,8 @@ export function programFeatures(
         (weather("hail", "amount") && weather("hail", "density"))),
   );
   add("hail", weather("hail"));
+  // The pane is a view, not a dial: a program is compiled for one view.
+  add("pane", config.weather.view === "pane");
   add("reflection", positive("glass.reflection"));
   add("halo", positive("halo.amount", "react.halo"));
   add("shadow", positive("shadow.amount"));

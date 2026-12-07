@@ -146,6 +146,7 @@ describe("weather observations", () => {
     expect(lunarPhase(Date.UTC(2000, 0, 6, 18, 14))).toBe(0);
     expect(weatherConfig({}, { target: "hero" }).weather.view).toBe("sky");
     expect(weatherConfig({}, { target: "overlay" }).weather.view).toBe("overlay");
+    expect(weatherConfig({}, { target: "pane" }).weather.view).toBe("pane");
   });
 });
 /** The celestial sky's shader, with a rainbow as given. */
@@ -228,7 +229,11 @@ describe("the night sky and the rainbow", () => {
     };
     const bow = (input: Partial<typeof shower>) =>
       weatherState({ ...shower, ...input }).weather!.rainbow!.amount;
-    expect(bow({})).toBeGreaterThan(0.5);
+    expect(bow({})).toBeGreaterThan(0.4);
+    expect(bow({ cloudCover: 0.4 })).toBeGreaterThan(bow({})!);
+    // An overcast sky has no sun to make one, whatever the forecast's low sun.
+    expect(bow({ cloudCover: 0.8 })).toBe(0);
+    expect(bow({ cloudCover: 0.9, rainRate: 8, solarElevation: 30 })).toBe(0);
     expect(bow({ cloudCover: 1 })).toBe(0);
     expect(bow({ rainRate: 0 })).toBe(0);
     expect(bow({ solarElevation: 50 })).toBe(0);
@@ -249,6 +254,43 @@ describe("the night sky and the rainbow", () => {
     const u = r.write(256, 256),
       flags = u[15]! + u[p.weather.canvas * 4 + 2]! * 1048576;
     expect(flags & FEATURES.rainbow).toBe(FEATURES.rainbow);
+  });
+});
+describe("the window pane", () => {
+  const shower = { time: Date.UTC(2026, 5, 20, 12), rainRate: 4, cloudCover: 0.8, temperature: 12 };
+  const pane = () => compileOrb(weatherConfig(shower, { target: "pane", legible: true }));
+  it("is the hero's sky behind glass: the same dials, another view", () => {
+    const hero = weatherConfig(shower, { target: "hero", legible: true });
+    const glass = weatherConfig(shower, { target: "pane", legible: true });
+    expect(glass.weather.view).toBe("pane");
+    expect({ ...glass.weather, view: "sky" }).toEqual(hero.weather);
+    expect(glass.contents).toEqual(hero.contents);
+    expect(pane().weather.view).toBe(3);
+  });
+  it("draws its water and its crystals in every dialect, and in no other view", () => {
+    const program = pane();
+    expect(program.features & FEATURES.pane).toBe(FEATURES.pane);
+    for (const dialect of ["glsl", "sksl", "msl"] as const) {
+      const shader = orbShader(dialect, program);
+      for (const fn of ["paneWater", "paneRunners", "paneBeads", "paneCrystals", "snowCrystal"])
+        expect(shader, `${fn} in ${dialect}`).toMatch(new RegExp(`\\b${fn}\\s*\\(`));
+    }
+    const hero = compileOrb(weatherConfig(shower, { target: "hero", legible: true }));
+    expect(hero.features & FEATURES.pane).toBe(0);
+    expect(orbShader("glsl", hero)).not.toMatch(/\bpane\w+\s*\(/);
+    // The orb's own snow still finds the crystal the pane shares with it.
+    const orb = compileOrb(weatherConfig({ snowRate: 2, temperature: -3 }));
+    expect(orbShader("glsl", orb)).toMatch(/\bsnowCrystal\s*\(/);
+    expect(orbShader("glsl", orb)).not.toMatch(/\bpane\w+\s*\(/);
+  });
+  it("is drawn from the clock: its flag and its view reach every frame", () => {
+    const program = pane(),
+      runtime = new OrbRuntime(program);
+    runtime.advance(2);
+    const frame = runtime.write(1280, 720),
+      flags = frame[15]! + frame[program.weather.canvas * 4 + 2]! * 1048576;
+    expect(flags & FEATURES.pane).toBe(FEATURES.pane);
+    expect(frame[program.weather.canvas * 4 + 1]).toBe(3);
   });
 });
 describe("contents and independently active precipitation", () => {

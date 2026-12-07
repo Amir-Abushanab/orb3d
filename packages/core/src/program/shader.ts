@@ -17,6 +17,8 @@ import { paintShader } from "./shaders/paint";
 // other two dialects. An `inout` parameter becomes a reference in Metal. `$D(key)` and `$C(key)` read a dial as a float or a colour, `$S(block)` is a
 // structure slot, `$MAX(name)` a limit, `$DS` the first dial slot and `$CS` the contents' first.
 import { WEATHER, WEATHER_VIEW } from "./shaders/weather";
+import { PANE } from "./shaders/pane";
+import { CRYSTAL } from "./shaders/snow";
 import { FEATURES, type Feature } from "./features";
 import { CONTENTS, DEFAULT_SHADER_CODE, type ContentsType } from "../config/model";
 import { programLayout, UNIFORM_PAGE, SHADER_LIMITS, type ProgramLayout } from "./layout";
@@ -305,7 +307,16 @@ export function orbShader(dialect: ShaderDialect, source: ShaderSource): string 
   const layout = programLayout(source.contents);
   const { contents, drop } = contentsCode(source);
   let template =
-    paintShader(source.paint) + HELPERS + WEATHER + contents + INSIDE + drop + WEATHER_VIEW + GLASS;
+    paintShader(source.paint) +
+    HELPERS +
+    WEATHER +
+    contents +
+    INSIDE +
+    drop +
+    CRYSTAL +
+    PANE +
+    WEATHER_VIEW +
+    GLASS;
   if (source.features !== undefined && !(source.features & FEATURES.dispersion)) {
     template = template.replace(/\$D\(glass.dispersion\)/g, "0.0");
     if (!(source.features & (FEATURES.rain | FEATURES.snow | FEATURES.hail))) {
